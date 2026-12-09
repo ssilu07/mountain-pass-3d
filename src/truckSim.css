@@ -1,0 +1,293 @@
+:root {
+  --glass: rgba(12, 17, 25, 0.76);
+  --border: rgba(255, 255, 255, 0.14);
+  --cobalt: #2278ff;
+  --cyan: #38e8ff;
+  --orange: #ff6b2b;
+  --green: #22e58b;
+  --amber: #ffb830;
+  --font: 'Space Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+html, body, #ts-app { width: 100%; height: 100%; overflow: hidden; background: #1a2230; color: #f4f7fb; font-family: var(--font); }
+#ts-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.hidden { display: none !important; }
+
+/* Ultra-Clean Top Bar */
+.ts-topbar {
+  position: fixed; top: 12px; left: 12px; right: 12px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  z-index: 20; pointer-events: none;
+}
+.ts-topbar > * { pointer-events: auto; }
+
+/* Compact Single-Strip Top-Left Job Pill */
+.ts-job-mini {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px 10px; border-radius: 14px;
+  background: var(--glass); backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  max-width: 520px;
+}
+.job-mini-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+}
+.qnav-btn {
+  width: 24px; height: 24px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08); color: #dce8f8; font-size: 11px; font-weight: 700;
+  cursor: pointer; display: grid; place-items: center;
+}
+.qnav-btn:hover { background: var(--cobalt); border-color: var(--cyan); color: #ffffff; }
+.job-code-btn {
+  padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(255, 184, 48, 0.45);
+  background: rgba(255, 184, 48, 0.16); color: var(--amber);
+  font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.job-code-btn:hover { background: rgba(255, 184, 48, 0.3); }
+.job-title-mini {
+  font-size: 12px; font-weight: 700; color: #ffffff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px;
+}
+.mini-stat {
+  font-family: var(--mono); font-size: 10px; color: #b5c7dc;
+  padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); white-space: nowrap;
+}
+.mini-stat b { color: #ffffff; }
+
+.align-banner {
+  padding: 5px 10px; border-radius: 8px; text-align: center;
+  background: rgba(255, 184, 48, 0.16); border: 1px solid rgba(255, 184, 48, 0.45);
+  font-family: var(--mono); font-size: 10px; font-weight: 700; color: #ffe099;
+}
+.align-banner.aligned {
+  background: rgba(34, 229, 139, 0.24); border-color: #22e58b; color: #a8ffd6;
+  animation: pulseOk 0.6s infinite alternate;
+}
+@keyframes pulseOk { from { transform: scale(1); } to { transform: scale(1.02); } }
+
+/* Minimal Top-Right Action Pills */
+.ts-actions { display: flex; align-items: center; gap: 6px; }
+.ts-pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--glass); backdrop-filter: blur(12px);
+  color: #eef4ff; font-family: var(--mono); font-size: 11px; font-weight: 700;
+  cursor: pointer; text-decoration: none;
+}
+.ts-pill-btn.primary { background: var(--cobalt); border-color: var(--cyan); }
+.ts-pill-btn:hover { filter: brightness(1.15); }
+
+/* Single Smart Top-Right Monitor (GPS in Forward, Rear-View Cam in Reverse) */
+.smart-monitor {
+  position: fixed;
+  top: 56px;
+  right: 12px;
+  width: 196px;
+  border-radius: 12px;
+  background: rgba(10, 15, 24, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(56, 232, 255, 0.35);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+  z-index: 16;
+  pointer-events: none;
+}
+.smart-monitor.reverse-active {
+  background: transparent;
+  border-color: #22e58b;
+  box-shadow: 0 0 18px rgba(34, 229, 139, 0.35);
+}
+.monitor-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; background: rgba(10, 14, 22, 0.92);
+  font-family: var(--mono); font-size: 9px; font-weight: 700; color: #a9bcd0;
+}
+.monitor-head b { color: var(--cyan); }
+.rec-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 6px #ff3b30; }
+.gps-dot { width: 6px; height: 6px; border-radius: 50%; background: #22e58b; box-shadow: 0 0 6px #22e58b; }
+
+.rearcam-viewport { position: relative; width: 100%; height: 110px; overflow: hidden; background: transparent; }
+.rearcam-grid { position: absolute; inset: 0; width: 100%; height: 100%; }
+.prox-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px 8px; background: rgba(10, 14, 22, 0.92); }
+.pbar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); }
+.pbar.green { background: #22e58b; }
+.pbar.amber { background: #ffb830; }
+.pbar.red { background: #ff3b30; }
+#ts-gps-canvas { display: block; width: 100%; height: 126px; }
+
+/* Single Toast */
+.ts-toasts {
+  position: fixed; top: 86px; left: 50%; transform: translateX(-50%);
+  z-index: 30; pointer-events: none;
+}
+.ts-toast {
+  padding: 6px 14px; border-radius: 999px; background: rgba(12, 17, 25, 0.88);
+  border: 1px solid var(--cyan); font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+.ts-toast.warn { border-color: var(--orange); color: #ffb394; }
+
+/* Cockpit Interior Overlay (Cockpit Cam only) */
+.cockpit-frame { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+.cockpit-visor { position: absolute; top: 0; left: 0; right: 0; height: 48px; background: linear-gradient(180deg, rgba(10, 14, 20, 0.9), rgba(10, 14, 20, 0)); }
+.cockpit-pillar { position: absolute; top: 0; bottom: 0; width: 38px; background: linear-gradient(90deg, rgba(12, 16, 24, 0.92), rgba(20, 26, 36, 0.35)); }
+.cockpit-pillar.left { left: 0; transform: skewX(-4deg); transform-origin: top left; }
+.cockpit-pillar.right { right: 0; transform: scaleX(-1) skewX(-4deg); transform-origin: top right; }
+.wiper-blade { position: absolute; bottom: -20px; width: 9px; height: 44vh; background: #141a24; border-radius: 5px; transform-origin: bottom center; }
+.wiper-blade.left { left: 28%; transform: rotate(-58deg); }
+.wiper-blade.right { left: 66%; transform: rotate(-58deg); }
+
+/* Clean Minimal Bottom Driving Controls */
+.ts-cockpit-hud {
+  position: fixed; bottom: 12px; left: 12px; right: 12px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  z-index: 18; pointer-events: none;
+}
+.ts-cockpit-hud > * { pointer-events: auto; }
+
+/* Bottom-Left: Steering Only */
+.cockpit-left {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px; border-radius: 16px;
+  background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border);
+}
+.steer-btn {
+  width: 40px; height: 44px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08); color: #ffffff; font-size: 16px; cursor: pointer;
+}
+.steer-btn:active { background: var(--cobalt); }
+.steering-wheel-wrap { width: 68px; height: 68px; display: grid; place-items: center; }
+.steering-wheel { width: 66px; height: 66px; transition: transform 0.06s linear; }
+
+/* Bottom-Center: Compact Speedometer Pill */
+.cockpit-center {
+  display: flex; flex-direction: column; gap: 5px; min-width: 158px;
+  padding: 8px 14px; border-radius: 14px;
+  background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border);
+}
+.cluster-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cluster-gear {
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+  background: rgba(34, 120, 255, 0.22); border: 1px solid var(--cyan);
+  font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--cyan);
+}
+.cluster-gear.rev { background: rgba(255, 107, 43, 0.25); border-color: var(--orange); color: #ffb394; }
+.cluster-gear.park { background: rgba(34, 229, 139, 0.25); border-color: var(--green); color: #9effd1; }
+.cluster-spd { display: flex; align-items: baseline; gap: 4px; }
+.cluster-spd span { font-family: var(--mono); font-size: 26px; font-weight: 700; line-height: 1; }
+.cluster-spd small { font-family: var(--mono); font-size: 9px; color: #95a7bc; }
+.rpm-bar-track { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.rpm-bar-fill { height: 100%; width: 15%; background: linear-gradient(90deg, #22e58b, #ffb830, #ff4242); transition: width 0.08s linear; }
+
+/* Bottom-Right: Compact PRND + Pedals */
+.cockpit-right {
+  display: flex; align-items: stretch; gap: 8px;
+  padding: 8px; border-radius: 16px;
+  background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border);
+}
+.prnd-shifter {
+  display: flex; flex-direction: column; gap: 3px; padding: 3px;
+  border-radius: 10px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.gear-btn {
+  width: 30px; height: 22px; border: none; border-radius: 6px;
+  background: transparent; color: #8c9bb0; font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.gear-btn.active { background: var(--cobalt); color: #ffffff; }
+.gear-btn[data-gear="R"].active { background: var(--orange); }
+.gear-btn[data-gear="P"].active { background: var(--green); color: #082014; }
+
+.pedals-col { display: flex; flex-direction: column; gap: 5px; }
+.handbrake-btn {
+  padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07); color: #d5e0ee; font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.handbrake-btn.active { background: #e0352b; border-color: #ff9c94; color: #ffffff; }
+.pedals-row { display: flex; gap: 6px; flex: 1; }
+.pedal {
+  width: 50px; height: 64px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: var(--mono); font-size: 11px; font-weight: 700; color: #ffffff; cursor: pointer;
+}
+.pedal.brake { background: linear-gradient(180deg, #5a282c, #3b191d); border-color: rgba(255, 90, 90, 0.45); }
+.pedal.gas { background: linear-gradient(180deg, #1e5ec4, #143a7a); border-color: rgba(56, 232, 255, 0.45); }
+.pedal.pressed, .pedal:active { transform: scale(0.95); filter: brightness(1.3); }
+
+/* Modals */
+.ts-modal-bg {
+  position: fixed; inset: 0; background: rgba(8, 12, 20, 0.72); backdrop-filter: blur(10px);
+  display: grid; place-items: center; z-index: 40; padding: 16px;
+}
+.ts-modal-card {
+  width: min(440px, 100%); padding: 20px; border-radius: 18px;
+  background: #121924; border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.jobs-modal { width: min(540px, 100%); max-height: 84vh; display: flex; flex-direction: column; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.job-code { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--amber); letter-spacing: 0.08em; }
+.ts-jobs-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 4px; }
+.job-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.job-row.active { border-color: var(--cyan); background: rgba(34, 120, 255, 0.15); }
+.win-stars { font-size: 34px; letter-spacing: 6px; color: #ffd12e; margin: 8px 0; }
+.win-details { font-family: var(--mono); font-size: 12px; color: #c0d2e6; margin-bottom: 14px; line-height: 1.7; }
+.win-actions { display: flex; gap: 10px; }
+
+@media (max-width: 780px) {
+  .job-title-mini { display: none; }
+  .mini-stat:nth-of-type(2) { display: none; }
+  .cockpit-center { display: none; }
+  .smart-monitor { width: 148px; }
+  #ts-gps-canvas { height: 98px; }
+  .rearcam-viewport { height: 84px; }
+}
+
+dialog.ts-settings-dialog:modal {
+  margin: auto;
+  width: min(400px, calc(100vw - 24px));
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  border-radius: 18px;
+  background: #121924;
+  color: #f4f7fb;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+dialog.ts-settings-dialog::backdrop {
+  background: rgba(8, 12, 20, 0.72);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.ts-settings-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ts-settings-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #98a8bc;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.ts-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ts-settings-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+}

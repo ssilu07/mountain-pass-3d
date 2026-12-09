@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mountain Pass 3D</title>
+    <meta name="application-name" content="Mountain Pass 3D" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main id="app" class="mp-app">
+      <div id="canvas-container" aria-label="3D Mountain Canyon Pass Viewport"></div>
+
+      <!-- Home / Dashboard Screen (First screen on launch) -->
+      <section id="mp-dashboard" class="mp-dashboard" aria-label="Game Dashboard">
+        <header class="dash-header">
+          <div class="dash-brand">
+            <span class="dash-eyebrow">OFF-ROAD CARGO SIMULATOR</span>
+            <h1 class="dash-title">MOUNTAIN PASS 3D</h1>
+          </div>
+          <div class="dash-top-actions">
+            <div class="dash-wallet">
+              <span class="c-star" id="dash-stars">★ 0/21</span>
+              <span class="c-sep">·</span>
+              <span class="c-cred" id="dash-credits">₡ 120</span>
+            </div>
+            <button type="button" class="pill-btn garage-btn" id="btn-dash-garage" aria-haspopup="dialog">🚗 Select Truck</button>
+            <button type="button" class="pill-btn" id="btn-dash-settings" aria-haspopup="dialog" aria-label="Settings">⚙️ Settings</button>
+          </div>
+        </header>
+
+        <div class="dash-truck-bar">
+          <div class="dash-truck-info">
+            <span class="dash-truck-lbl">ACTIVE VEHICLE</span>
+            <strong id="dash-active-vehicle">6×6 Expedition Truck</strong>
+          </div>
+          <button type="button" class="pill-btn" id="btn-dash-change-truck">Change Truck →</button>
+        </div>
+
+        <div class="dash-maps-wrap">
+          <div class="dash-section-head">
+            <h2>SELECT EXPEDITION MAP</h2>
+            <span class="dash-hint">Pick a terrain &amp; tap Play</span>
+          </div>
+          <div class="dash-map-grid" id="dash-map-grid">
+            <button type="button" class="dash-map-card active" data-dash-map="hairpin">
+              <div class="map-card-top"><span class="map-num">01</span><span class="map-rec" data-rec="hairpin">☆☆☆</span></div>
+              <strong>Hairpin Switchbacks</strong>
+              <small>3 Stacked 180° Loops · Golden Hour</small>
+            </button>
+            <button type="button" class="dash-map-card" data-dash-map="canyon">
+              <div class="map-card-top"><span class="map-num">02</span><span class="map-rec" data-rec="canyon">☆☆☆</span></div>
+              <strong>Canyon Gorge Pass</strong>
+              <small>Timber River Bridge &amp; Rock Arch</small>
+            </button>
+            <button type="button" class="dash-map-card" data-dash-map="himalayan">
+              <div class="map-card-top"><span class="map-num">03</span><span class="map-rec" data-rec="himalayan">☆☆☆</span></div>
+              <strong>Himalayan Cliff-Cut</strong>
+              <small>Zoji La Overhangs &amp; Waterfall</small>
+            </button>
+            <button type="button" class="dash-map-card" data-dash-map="glacier">
+              <div class="map-card-top"><span class="map-num">04</span><span class="map-rec" data-rec="glacier">☆☆☆</span></div>
+              <strong>Snowy Glacier &amp; Ice Bridge</strong>
+              <small>Frozen Lake &amp; Steel Truss</small>
+            </button>
+            <button type="button" class="dash-map-card" data-dash-map="desert">
+              <div class="map-card-top"><span class="map-num">05</span><span class="map-rec" data-rec="desert">☆☆☆</span></div>
+              <strong>Desert Canyon &amp; Dunes</strong>
+              <small>Terracotta Mesas &amp; Sand Curves</small>
+            </button>
+            <button type="button" class="dash-map-card" data-dash-map="coastal">
+              <div class="map-card-top"><span class="map-num">06</span><span class="map-rec" data-rec="coastal">☆☆☆</span></div>
+              <strong>Coastal Cliff Highway</strong>
+              <small>Sea Cove Bridge &amp; Lighthouse</small>
+            </button>
+            <button type="button" class="dash-map-card" data-dash-map="quarry">
+              <div class="map-card-top"><span class="map-num">07</span><span class="map-rec" data-rec="quarry">☆☆☆</span></div>
+              <strong>Open-Pit Quarry Spiral</strong>
+              <small>Terraced Mine Haul &amp; Rim Climb</small>
+            </button>
+            <button type="button" class="dash-map-card" data-dash-map="volcano">
+              <div class="map-card-top"><span class="map-num">08</span><span class="map-rec" data-rec="volcano">☆☆☆</span></div>
+              <strong>Volcanic Caldera Pass</strong>
+              <small>Obsidian Ridge &amp; Glowing Lava Gorge</small>
+            </button>
+          </div>
+        </div>
+
+        <footer class="dash-footer">
+          <button type="button" class="dash-play-btn" id="btn-dash-play">▶ PLAY EXPEDITION</button>
+        </footer>
+      </section>
+
+      <!-- Top Floating Glassmorphic HUD (Hidden while on Dashboard) -->
+      <header class="hud-top-bar hidden" id="mp-hud-top">
+        <div class="hud-top-left">
+          <div class="hud-essential-row">
+            <section class="speed-card" aria-label="Truck Speed">
+              <div class="metric-item">
+                <div class="metric-val" id="speed-val">0 km/h</div>
+                <div class="metric-lbl">Speed</div>
+              </div>
+              <!-- Hidden legacy telemetry refs kept for TS compatibility -->
+              <span id="grade-val" class="hidden">0%</span>
+              <span id="progress-val" class="hidden">0%</span>
+              <span id="clearance-val" class="hidden">SAFE</span>
+              <span id="timer-val" class="hidden">0.0s</span>
+            </section>
+
+            <div class="cargo-pill" aria-label="Live Cargo Stability">
+              <span class="cargo-icon" aria-hidden="true">📦</span>
+              <span class="cargo-count" id="cargo-count">4/4</span>
+              <div class="cargo-bar-track" aria-hidden="true">
+                <div class="cargo-bar-fill" id="cargo-bar-fill"></div>
+              </div>
+              <span class="cargo-pct" id="cargo-pct">100%</span>
+              <span class="cargo-sway-dot" id="cargo-sway-dot" aria-hidden="true"></span>
+            </div>
+
+            <div class="nitro-pill" aria-label="Turbo Nitro Fuel">
+              <span aria-hidden="true">⚡</span>
+              <div class="nitro-bar-track" aria-hidden="true">
+                <div class="nitro-bar-fill" id="nitro-bar-fill"></div>
+              </div>
+              <span class="nitro-pct" id="nitro-pct">100%</span>
+            </div>
+          </div>
+
+          <!-- Hidden legacy map/pace refs kept for TS compatibility -->
+          <button type="button" class="hidden" id="btn-prev-map" aria-hidden="true"></button>
+          <button type="button" class="hidden" id="btn-open-maps" aria-hidden="true"></button>
+          <button type="button" class="hidden" id="btn-next-map" aria-hidden="true"></button>
+          <div class="hidden" id="pace-pill" aria-hidden="true">
+            <span id="pace-medal"></span>
+            <span id="pace-text"></span>
+          </div>
+          <div class="combo-pill hidden" id="combo-pill">✨ CLEAN ×1</div>
+
+          <!-- Hidden legacy career HUD refs kept for TS compatibility -->
+          <span id="hud-stars" class="hidden">★ 0/21</span>
+          <span id="hud-credits" class="hidden">₡ 120</span>
+          <span id="hud-vehicle" class="hidden">6×6 Truck</span>
+          <button type="button" class="hidden" id="btn-hud-garage" aria-hidden="true"></button>
+
+          <div class="pass-progress-bar" aria-hidden="true">
+            <div class="pass-progress-fill" id="pass-progress-fill"></div>
+          </div>
+
+          <div class="danger-banner" id="danger-banner" role="status">
+            ⚠️ CLIFF WALL CLOSE — STEER CENTER!
+          </div>
+          <div class="hazard-banner" id="hazard-banner" role="status">
+            🪨 ROCKFALL ZONE AHEAD!
+          </div>
+        </div>
+
+        <nav class="top-controls" aria-label="Quick Actions">
+          <button type="button" class="pill-btn" id="btn-home-dashboard" title="Back to Dashboard" aria-label="Dashboard">🏠</button>
+          <button type="button" class="pill-btn" id="btn-quick-cam" title="Switch Camera (C)" aria-label="Switch Camera">📷</button>
+          <button type="button" class="pill-btn" id="btn-mp-settings" aria-haspopup="dialog" aria-label="Settings">⚙️</button>
+        </nav>
+      </header>
+
+      <!-- Mini Elevation & Curve Radar -->
+      <aside class="route-radar" aria-label="Mountain Pass Route Map">
+        <div class="radar-head">
+          <span>PASS RADAR</span>
+          <span id="alt-val" class="radar-alt">ALT 0m</span>
+        </div>
+        <canvas id="radar-canvas" width="140" height="150"></canvas>
+      </aside>
+
+      <!-- On-Screen Touch / Mouse Drive Controls (Hidden while on Dashboard) -->
+      <div class="drive-pad-left hidden" id="mp-drive-pad-left" role="group" aria-label="Steering Controls">
+        <button type="button" class="ctrl-key" id="btn-left" aria-label="Steer Left (A or Left Arrow)">
+          ◀<span>LEFT / A</span>
+        </button>
+        <button type="button" class="ctrl-key" id="btn-right" aria-label="Steer Right (D or Right Arrow)">
+          ▶<span>RIGHT / D</span>
+        </button>
+      </div>
+
+      <div class="drive-pad-right hidden" id="mp-drive-pad-right" role="group" aria-label="Throttle and Brake Controls">
+        <button type="button" class="ctrl-key ctrl-horn" id="btn-horn" aria-label="Truck Horn (H)">
+          📯<span>HORN</span>
+        </button>
+        <button type="button" class="ctrl-key ctrl-nitro" id="btn-nitro" aria-label="Turbo Nitro Boost (Shift)">
+          ⚡<span>NITRO</span>
+        </button>
+        <button type="button" class="ctrl-key" id="btn-brake" aria-label="Brake or Reverse (S or Down Arrow)">
+          ▼<span>BRAKE / S</span>
+        </button>
+        <button type="button" class="ctrl-key ctrl-gas" id="btn-gas" aria-label="Accelerate (W or Up Arrow)">
+          ▲<span>GAS / W</span>
+        </button>
+      </div>
+
+      <!-- Settings Dialog (Secondary Controls, Sky, Paint, Export & Modes) -->
+      <dialog id="mp-settings-dialog" class="map-dialog mp-settings-dialog" closedby="any" aria-labelledby="mp-settings-title">
+        <div class="map-dialog-head">
+          <div>
+            <span class="summit-badge">
+              <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+              <span id="cam-label">Hairpin Switchbacks · Chase Cam</span>
+            </span>
+            <h1 id="mp-settings-title" style="font-size:1.15rem;margin-top:4px">Settings &amp; Controls</h1>
+          </div>
+          <button type="button" class="toast-close" id="btn-close-mp-settings" aria-label="Close Settings">✕</button>
+        </div>
+
+        <div class="mp-settings-section">
+          <div class="mp-settings-label">Camera Angle</div>
+          <div class="mp-settings-row">
+            <button type="button" class="pill-btn active" data-cam="chase" aria-pressed="true">Chase Cam</button>
+            <button type="button" class="pill-btn" data-cam="overlook" aria-pressed="false">Overlook</button>
+            <button type="button" class="pill-btn" data-cam="orbit" aria-pressed="false">Orbit 3D</button>
+            <button type="button" class="pill-btn" data-cam="hood" aria-pressed="false">Driver View</button>
+            <button type="button" class="pill-btn" data-cam="drone" aria-pressed="false">Drone Flyby</button>
+          </div>
+        </div>
+
+        <div class="mp-settings-section">
+          <div class="mp-settings-label">Driving &amp; Visuals</div>
+          <div class="mp-settings-row">
+            <button type="button" class="pill-btn" id="btn-autodrive" aria-pressed="false">Auto-Drive</button>
+            <button type="button" class="pill-btn active" id="btn-lights" aria-pressed="true">Lights On</button>
+            <button type="button" class="pill-btn" id="btn-wireframe" aria-pressed="false">Wireframe</button>
+            <button type="button" class="pill-btn" id="btn-audio" aria-pressed="true">Sound On</button>
+            <button type="button" class="pill-btn" id="btn-mp-radar-toggle" aria-pressed="false">Radar: Auto</button>
+          </div>
+        </div>
+
+        <div class="mp-settings-section">
+          <div class="mp-settings-label">Sky &amp; Time of Day</div>
+          <div class="mp-settings-row">
+            <button type="button" class="mini-btn" data-sky="alpine" aria-pressed="false">Alpine</button>
+            <button type="button" class="mini-btn active" data-sky="golden" aria-pressed="true">Golden</button>
+            <button type="button" class="mini-btn" data-sky="desert" aria-pressed="false">Desert</button>
+            <button type="button" class="mini-btn" data-sky="arctic" aria-pressed="false">Arctic</button>
+            <button type="button" class="mini-btn" data-sky="coastal" aria-pressed="false">Coastal</button>
+            <button type="button" class="mini-btn" data-sky="sunset" aria-pressed="false">Sunset</button>
+            <button type="button" class="mini-btn" data-sky="night" aria-pressed="false">Night</button>
+          </div>
+        </div>
+
+        <div class="mp-settings-section">
+          <div class="mp-settings-label">Truck Paint</div>
+          <div class="mp-settings-row">
+            <button type="button" class="swatch-btn active" data-paint="#d97706" style="--swatch:#d97706" aria-label="Amber Orange Paint" aria-pressed="true"></button>
+            <button type="button" class="swatch-btn" data-paint="#dc2626" style="--swatch:#dc2626" aria-label="Rescue Red Paint" aria-pressed="false"></button>
+            <button type="button" class="swatch-btn" data-paint="#2563eb" style="--swatch:#2563eb" aria-label="Alpine Cobalt Paint" aria-pressed="false"></button>
+            <button type="button" class="swatch-btn" data-paint="#4d7c0f" style="--swatch:#4d7c0f" aria-label="Expedition Olive Paint" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <div class="mp-settings-section">
+          <div class="mp-settings-label">Actions &amp; Export</div>
+          <div class="mp-settings-row">
+            <button type="button" class="mini-btn" id="btn-reset-truck">Reset Truck</button>
+            <button type="button" class="mini-btn" id="btn-snapshot">Snapshot PNG</button>
+            <button type="button" class="mini-btn export-btn" id="btn-export-track">Export Track .GLB</button>
+            <button type="button" class="mini-btn export-btn" id="btn-export-truck">Export Truck .GLB</button>
+          </div>
+        </div>
+
+        <div class="mp-settings-section">
+          <div class="mp-settings-label">Navigation &amp; Garage</div>
+          <div class="mp-settings-row">
+            <button type="button" class="pill-btn" id="btn-settings-home">🏠 Back to Dashboard</button>
+            <button type="button" class="pill-btn garage-btn" id="btn-garage">🚗 Select Truck &amp; Garage</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- 7-Map World Selector Dialog -->
+      <dialog id="map-dialog" class="map-dialog" aria-labelledby="map-dialog-title">
+        <div class="map-dialog-head">
+          <div>
+            <span class="summit-badge">8 PLAYABLE 3D TERRAINS · <b id="total-stars-lbl">★ 0/24</b></span>
+            <h2 id="map-dialog-title">Select Driving Expedition Map</h2>
+          </div>
+          <button type="button" class="toast-close" id="btn-close-maps" aria-label="Close map selector">✕</button>
+        </div>
+        <div class="map-grid" id="map-grid">
+          <button type="button" class="map-card active" data-map="hairpin">
+            <div class="map-card-top"><span class="map-num">01</span><span class="map-rec" data-rec="hairpin">☆☆☆</span></div>
+            <strong>Hairpin Switchbacks</strong>
+            <small>3 Stacked 180° Loops · Golden Hour</small>
+          </button>
+          <button type="button" class="map-card" data-map="canyon">
+            <div class="map-card-top"><span class="map-num">02</span><span class="map-rec" data-rec="canyon">☆☆☆</span></div>
+            <strong>Canyon Gorge Pass</strong>
+            <small>Timber River Bridge & Rock Arch</small>
+          </button>
+          <button type="button" class="map-card" data-map="himalayan">
+            <div class="map-card-top"><span class="map-num">03</span><span class="map-rec" data-rec="himalayan">☆☆☆</span></div>
+            <strong>Himalayan Cliff-Cut</strong>
+            <small>Zoji La Overhangs, Waterfall & Flags</small>
+          </button>
+          <button type="button" class="map-card" data-map="glacier">
+            <div class="map-card-top"><span class="map-num">04</span><span class="map-rec" data-rec="glacier">☆☆☆</span></div>
+            <strong>Snowy Glacier & Ice Bridge</strong>
+            <small>Frozen Lake, Snowfall & Steel Truss</small>
+          </button>
+          <button type="button" class="map-card" data-map="desert">
+            <div class="map-card-top"><span class="map-num">05</span><span class="map-rec" data-rec="desert">☆☆☆</span></div>
+            <strong>Desert Canyon & Dunes</strong>
+            <small>Terracotta Mesas & Sand Curves</small>
+          </button>
+          <button type="button" class="map-card" data-map="coastal">
+            <div class="map-card-top"><span class="map-num">06</span><span class="map-rec" data-rec="coastal">☆☆☆</span></div>
+            <strong>Coastal Cliff Ocean Highway</strong>
+            <small>Sea Cove Bridge & Lighthouse</small>
+          </button>
+          <button type="button" class="map-card" data-map="quarry">
+            <div class="map-card-top"><span class="map-num">07</span><span class="map-rec" data-rec="quarry">☆☆☆</span></div>
+            <strong>Open-Pit Quarry Spiral</strong>
+            <small>Terraced Mine Haul & Rim Climb</small>
+          </button>
+          <button type="button" class="map-card" data-map="volcano">
+            <div class="map-card-top"><span class="map-num">08</span><span class="map-rec" data-rec="volcano">☆☆☆</span></div>
+            <strong>Volcanic Caldera Pass</strong>
+            <small>Obsidian Ridge &amp; Glowing Lava Gorge</small>
+          </button>
+        </div>
+      </dialog>
+
+      <!-- Summit Complete Dialog -->
+      <dialog id="summit-dialog" class="summit-dialog" aria-labelledby="summit-title">
+        <div class="summit-badge" id="summit-medal-badge">🥇 GOLD MEDAL</div>
+        <div class="summit-stars" id="summit-stars" aria-label="3 of 3 stars">★★★</div>
+        <h2 id="summit-title">Canyon Pass Conquered!</h2>
+        <p class="summit-sub" id="summit-sub">All expedition cargo delivered safely to the summit outpost.</p>
+        <div class="summit-record hidden" id="summit-record">🏆 NEW PERSONAL RECORD!</div>
+        <div class="summit-rewards" id="summit-rewards">
+          <span class="reward-cred" id="sum-credits-earned">+₡ 0</span>
+          <span class="reward-unlock hidden" id="sum-unlocks"></span>
+        </div>
+        <div class="summit-stats">
+          <div class="s-stat">
+            <span id="sum-time">0.0s</span>
+            <small id="sum-target">Goal &lt; 34s</small>
+          </div>
+          <div class="s-stat">
+            <span id="sum-cargo">4/4 · 100%</span>
+            <small>Cargo Intact</small>
+          </div>
+          <div class="s-stat">
+            <span id="sum-top-speed">0 km/h</span>
+            <small>Top Speed</small>
+          </div>
+          <div class="s-stat">
+            <span id="sum-scrapes">0</span>
+            <small>Wall Scrapes</small>
+          </div>
+        </div>
+        <div class="summit-actions">
+          <button type="button" class="pill-btn active" id="btn-next-stage">Next Stage: Canyon Gorge ▶</button>
+          <button type="button" class="pill-btn" id="btn-open-garage-summit">🚗 Garage &amp; Upgrades</button>
+          <button type="button" class="pill-btn" id="btn-drive-again">Drive Again</button>
+          <button type="button" class="pill-btn" id="btn-summit-snap">Save Victory PNG</button>
+          <button type="button" class="pill-btn" id="btn-close-summit">Inspect in 3D</button>
+        </div>
+      </dialog>
+
+      <!-- Phase 3: Garage, Upgrades & Career Progression Dialog -->
+      <dialog id="garage-dialog" class="map-dialog garage-dialog" aria-labelledby="garage-title">
+        <div class="map-dialog-head">
+          <div>
+            <span class="summit-badge">
+              EXPEDITION GARAGE · <b id="garage-stars-lbl">★ 0/21</b> · <b id="garage-credits-lbl">₡ 120</b>
+            </span>
+            <h2 id="garage-title">Vehicles, Upgrades &amp; Career Records</h2>
+          </div>
+          <button type="button" class="toast-close" id="btn-close-garage" aria-label="Close Garage">✕</button>
+        </div>
+
+        <div class="garage-tabs" role="tablist" aria-label="Garage Sections">
+          <button type="button" class="pill-btn active" role="tab" id="tab-vehicles" aria-selected="true" aria-controls="panel-vehicles" data-garage-tab="vehicles">🚗 Vehicles</button>
+          <button type="button" class="pill-btn" role="tab" id="tab-upgrades" aria-selected="false" aria-controls="panel-upgrades" data-garage-tab="upgrades">⚙️ Upgrades</button>
+          <button type="button" class="pill-btn" role="tab" id="tab-career" aria-selected="false" aria-controls="panel-career" data-garage-tab="career">🏆 Career &amp; Records</button>
+        </div>
+
+        <section id="panel-vehicles" class="garage-panel" role="tabpanel" aria-labelledby="tab-vehicles">
+          <div id="garage-vehicles-grid" class="garage-grid"></div>
+        </section>
+
+        <section id="panel-upgrades" class="garage-panel hidden" role="tabpanel" aria-labelledby="tab-upgrades">
+          <div id="garage-upgrades-grid" class="garage-grid upgrades-grid"></div>
+        </section>
+
+        <section id="panel-career" class="garage-panel hidden" role="tabpanel" aria-labelledby="tab-career">
+          <div id="career-stats-grid" class="career-stats-grid"></div>
+          <h3 class="garage-subheading">Achievements</h3>
+          <div id="career-achievements-grid" class="achievements-grid"></div>
+          <h3 class="garage-subheading">Map Personal Bests</h3>
+          <div id="career-records-list" class="records-list"></div>
+        </section>
+      </dialog>
+
+      <!-- Accessible Toast Region (popover="manual") -->
+      <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
+      <p class="visually-hidden">Screen reader status announcements</p>
+      <div id="aria-announcer" class="visually-hidden" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="/src/mountainPass.ts"></script>
+  </body>
+</html>

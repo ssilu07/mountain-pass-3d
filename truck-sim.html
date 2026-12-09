@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>QT-08 • 6×6 Truck Driving & Parking Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="ts-app">
+      <canvas id="ts-canvas"></canvas>
+
+      <!-- Minimal Top Bar: Essential Job Info Left, Camera/Jobs Right -->
+      <header class="ts-topbar">
+        <div id="ts-job-card" class="ts-job-mini">
+          <div class="job-mini-row">
+            <button id="ts-prev-job" class="qnav-btn" title="Previous Job">◀</button>
+            <button id="ts-btn-jobs" class="job-code-btn" title="Select from 25 Jobs">
+              <span id="ts-job-code">JOB-01</span>
+            </button>
+            <button id="ts-next-job" class="qnav-btn" title="Next Job">▶</button>
+            <button id="ts-restart-job" class="qnav-btn" title="Restart">↺</button>
+            <strong id="ts-job-name" class="job-title-mini">City Roundabout</strong>
+            <span class="mini-stat"><b id="ts-dist">46m</b></span>
+            <span class="mini-stat"><b id="ts-alt">0.0m</b></span>
+            <span class="mini-stat"><b id="ts-precision" style="color:#22e58b">100%</b></span>
+          </div>
+          <div id="ts-align-banner" class="align-banner">DRIVE INTO BAY</div>
+          <!-- Hidden legacy refs kept clean for TS compatibility -->
+          <span id="ts-job-inst" class="hidden"></span>
+          <span id="ts-time" class="hidden">0.0s</span>
+          <span id="ts-credits" class="hidden">250</span>
+        </div>
+
+        <div class="ts-actions">
+          <button id="ts-btn-cam" class="ts-pill-btn" title="Switch Camera (C)">📷 <span id="ts-cam-lbl">CHASE</span></button>
+          <button id="ts-btn-settings" class="ts-pill-btn" title="Settings &amp; Modes" aria-label="Settings" aria-haspopup="dialog">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Single Smart Top-Right Monitor: GPS Radar in Forward, Auto-Flips to Live Rear-View Cam in [R] Reverse! -->
+      <div id="rearcam-box" class="smart-monitor hidden">
+        <div class="monitor-head">
+          <span class="rec-dot"></span>
+          <span>REAR CAM</span>
+          <b id="prox-dist-lbl">CLEAR</b>
+        </div>
+        <div id="rearcam-viewport" class="rearcam-viewport">
+          <svg viewBox="0 0 220 124" class="rearcam-grid" aria-hidden="true">
+            <line x1="52" y1="118" x2="82" y2="28" stroke="#22e58b" stroke-width="2" stroke-opacity="0.75" />
+            <line x1="168" y1="118" x2="138" y2="28" stroke="#22e58b" stroke-width="2" stroke-opacity="0.75" />
+            <line x1="74" y1="54" x2="146" y2="54" stroke="#ffb830" stroke-width="1.8" stroke-dasharray="6 4" stroke-opacity="0.8" />
+            <line x1="60" y1="92" x2="160" y2="92" stroke="#ff4242" stroke-width="2" stroke-opacity="0.85" />
+          </svg>
+        </div>
+        <div class="prox-bars" id="prox-bars">
+          <span class="pbar"></span>
+          <span class="pbar"></span>
+          <span class="pbar"></span>
+          <span class="pbar"></span>
+        </div>
+      </div>
+
+      <div id="gps-box" class="smart-monitor">
+        <div class="monitor-head">
+          <span class="gps-dot"></span>
+          <span>GPS</span>
+          <b id="gps-stage-lbl">ROUTE</b>
+        </div>
+        <canvas id="ts-gps-canvas" width="196" height="126"></canvas>
+      </div>
+
+      <!-- Cockpit Windshield Wiper Overlay (only visible in Cockpit Camera) -->
+      <div id="cockpit-frame" class="cockpit-frame hidden" aria-hidden="true">
+        <div class="cockpit-pillar left"></div>
+        <div class="cockpit-pillar right"></div>
+        <div class="cockpit-visor"></div>
+        <div id="wiper-left" class="wiper-blade left"></div>
+        <div id="wiper-right" class="wiper-blade right"></div>
+      </div>
+
+      <!-- Single Crisp Toast Slot -->
+      <div id="ts-toasts" class="ts-toasts"></div>
+
+      <!-- Clean Essential Bottom Driving Controls -->
+      <div id="ts-cockpit-hud" class="ts-cockpit-hud">
+        <!-- Bottom-Left: Steering Only -->
+        <div class="cockpit-left">
+          <button id="btn-steer-l" class="steer-btn" aria-label="Steer Left">◀</button>
+          <div class="steering-wheel-wrap">
+            <svg id="steering-wheel-svg" viewBox="0 0 120 120" class="steering-wheel">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#1e2633" stroke-width="13" />
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#3c4b62" stroke-width="3" stroke-dasharray="14 6" />
+              <line x1="60" y1="10" x2="60" y2="24" stroke="#ff6b2b" stroke-width="6" stroke-linecap="round" />
+              <line x1="15" y1="60" x2="46" y2="60" stroke="#2c3749" stroke-width="10" stroke-linecap="round" />
+              <line x1="105" y1="60" x2="74" y2="60" stroke="#2c3749" stroke-width="10" stroke-linecap="round" />
+              <line x1="60" y1="106" x2="60" y2="74" stroke="#2c3749" stroke-width="10" stroke-linecap="round" />
+              <circle cx="60" cy="60" r="16" fill="#18202c" stroke="#2278ff" stroke-width="3" />
+            </svg>
+          </div>
+          <button id="btn-steer-r" class="steer-btn" aria-label="Steer Right">▶</button>
+        </div>
+
+        <!-- Bottom-Center: Compact Speed & Gear Pill -->
+        <div class="cockpit-center">
+          <div class="cluster-top">
+            <div class="cluster-gear" id="ts-gear-readout">D1</div>
+            <div class="cluster-spd">
+              <span id="ts-speed">0</span>
+              <small>KM/H</small>
+            </div>
+          </div>
+          <div class="rpm-bar-track">
+            <div id="ts-rpm-bar" class="rpm-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right: Compact PRND + Brake & Gas -->
+        <div class="cockpit-right">
+          <div class="prnd-shifter" aria-label="PRND Gear Shifter">
+            <button class="gear-btn" data-gear="P">P</button>
+            <button class="gear-btn" data-gear="R">R</button>
+            <button class="gear-btn" data-gear="N">N</button>
+            <button class="gear-btn active" data-gear="D">D</button>
+          </div>
+          <div class="pedals-col">
+            <button id="btn-handbrake" class="handbrake-btn" title="Parking Brake (Space)">🅿</button>
+            <div class="pedals-row">
+              <button id="pedal-brake" class="pedal brake">BRK</button>
+              <button id="pedal-gas" class="pedal gas">GAS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 25 Jobs Modal -->
+      <div id="ts-jobs-modal" class="ts-modal-bg hidden">
+        <div class="ts-modal-card jobs-modal">
+          <div class="modal-head">
+            <div>
+              <span class="job-code">25 TRUCK SIMULATOR LEVELS • <b id="ts-total-stars" style="color:#ffd12e">★ 0/75</b></span>
+              <h2>SELECT LEVEL</h2>
+            </div>
+            <button id="ts-close-jobs" class="ts-pill-btn">✕</button>
+          </div>
+          <div id="ts-jobs-list" class="ts-jobs-list"></div>
+        </div>
+      </div>
+
+      <!-- Job Complete Modal -->
+      <div id="ts-win-modal" class="ts-modal-bg hidden">
+        <div class="ts-modal-card" style="text-align: center">
+          <span class="job-code" style="color:#22e58b">PARKED PERFECTLY</span>
+          <h2 id="win-title" style="margin: 6px 0">JOB-01 COMPLETE</h2>
+          <div id="win-stars" class="win-stars">★★★</div>
+          <div id="win-details" class="win-details"></div>
+          <div class="win-actions">
+            <button id="btn-next-job" class="ts-pill-btn primary" style="flex:1;padding:12px">Next Job →</button>
+            <button id="btn-replay-job" class="ts-pill-btn" style="flex:1;padding:12px">Replay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Dialog -->
+      <dialog id="ts-settings-modal" class="ts-settings-dialog" closedby="any" aria-labelledby="ts-settings-title">
+        <div class="modal-head">
+          <div>
+            <span class="job-code">QT-08 TRUCK SIMULATOR</span>
+            <h1 id="ts-settings-title" style="font-size:18px;margin-top:2px">SETTINGS &amp; MODES</h1>
+          </div>
+          <button id="ts-close-settings" class="ts-pill-btn" aria-label="Close Settings">✕</button>
+        </div>
+
+        <div class="ts-settings-section">
+          <div class="ts-settings-label">ENVIRONMENT &amp; ACTIONS</div>
+          <div class="ts-settings-grid">
+            <button id="ts-btn-weather" class="ts-pill-btn ts-settings-btn">🌤 Cycle Weather</button>
+            <button id="sw-horn" class="ts-pill-btn ts-settings-btn">📯 Air Horn (B)</button>
+          </div>
+        </div>
+
+        <div class="ts-settings-section">
+          <div class="ts-settings-label">OTHER SIMULATOR MODES</div>
+          <div class="ts-settings-grid">
+            <a href="/mountain-pass.html" class="ts-pill-btn ts-settings-btn" style="border-color:rgba(245,158,11,0.55);color:#fde68a">🏔️ Mountain Pass</a>
+            <a href="/" class="ts-pill-btn ts-settings-btn">❄️ Arctic Expedition</a>
+          </div>
+        </div>
+      </dialog>
+    </div>
+
+    <script type="module" src="/src/truckSim.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "mountain-pass-3d",
+  "productName": "Mountain Pass 3D",
+  "appId": "com.royals.mountainpass",
+  "author": "Royals",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
